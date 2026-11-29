@@ -48,6 +48,7 @@ class Resolver(private val ctx: Context, private val cl: ClassLoader) {
         record(key, ResolveOutcome.CACHE_MISS, RuntimeStatus.RESOLVING, elapsed(start))
         return runCatching {
             synchronized(bridgeLock) {
+                if (!lifecycle.isOpen()) return@synchronized null
                 if (!scanPlan.usable) {
                     record(key, ResolveOutcome.ERROR, RuntimeStatus.UNSUPPORTED, elapsed(start), failureCategory="NO_BASE_APK")
                     return@synchronized null

@@ -11,4 +11,10 @@ class ResolverLifecycleTest {
         assertFalse(lifecycle.isOpen())
         assertFalse(lifecycle.close())
     }
+
+    @Test fun closedStateCanBeCheckedBeforeEnteringResolverCriticalSection() {
+        val lifecycle = ResolverLifecycle()
+        lifecycle.close()
+        assertFalse(lifecycle.isOpen())
+    }
 }
