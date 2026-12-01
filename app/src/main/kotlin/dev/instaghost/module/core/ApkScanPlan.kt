@@ -1,5 +1,11 @@
 package dev.instaghost.module.core
 
+internal enum class ApkScanCoverage {
+    NO_BASE_APK,
+    BASE_ONLY,
+    BASE_WITH_UNSCANNED_SPLITS,
+}
+
 internal data class ApkScanPlan(
     val baseApk: String?,
     val splitApks: List<String>,
@@ -8,6 +14,12 @@ internal data class ApkScanPlan(
 ) {
     val requiresSplitSupport: Boolean get() = splitApks.isNotEmpty()
     val usable: Boolean get() = scanApks.isNotEmpty()
+    val coverage: ApkScanCoverage
+        get() = when {
+            baseApk == null -> ApkScanCoverage.NO_BASE_APK
+            splitApks.isEmpty() -> ApkScanCoverage.BASE_ONLY
+            else -> ApkScanCoverage.BASE_WITH_UNSCANNED_SPLITS
+        }
 }
 
 internal object ApkScanPlanner {

@@ -22,7 +22,7 @@ class Resolver(private val ctx: Context, private val cl: ClassLoader) {
     private val scanPlan = ApkScanPlanner.plan(inventory)
 
     init {
-        XposedBridge.log("InstaGhost: APK inventory base=" + inventory.basePresent + " splits=" + inventory.splitCount + " total=" + inventory.totalApks + " missing=" + inventory.missing + "; scanApks=" + scanPlan.scanApks.size + "; split DEX scan unsupported")
+        XposedBridge.log("InstaGhost: APK inventory base=" + inventory.basePresent + " splits=" + inventory.splitCount + " total=" + inventory.totalApks + " missing=" + inventory.missing + "; scanApks=" + scanPlan.scanApks.size + "; coverage=" + scanPlan.coverage + "; split DEX scan unsupported")
         val removals = ResolverCachePolicy.keysToRemove(version, cache.all.keys)
         if (removals.isNotEmpty()) cache.edit().also { editor -> removals.forEach(editor::remove) }.apply()
     }
@@ -50,7 +50,7 @@ class Resolver(private val ctx: Context, private val cl: ClassLoader) {
             synchronized(bridgeLock) {
                 if (!lifecycle.isOpen()) return@synchronized null
                 if (!scanPlan.usable) {
-                    record(key, ResolveOutcome.ERROR, RuntimeStatus.UNSUPPORTED, elapsed(start), failureCategory="NO_BASE_APK")
+                    record(key, ResolveOutcome.ERROR, RuntimeStatus.UNSUPPORTED, elapsed(start), failureCategory=scanPlan.coverage.name)
                     return@synchronized null
                 }
                 val b = bridge ?: run {
