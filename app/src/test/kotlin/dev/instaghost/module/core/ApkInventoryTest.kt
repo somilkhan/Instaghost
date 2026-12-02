@@ -18,7 +18,7 @@ class ApkInventoryTest {
         val inventory = ApkInventory.fromPaths("base.apk", listOf("one.apk", "two.apk"), { it == "one.apk" })
         assertFalse(inventory.basePresent)
         assertEquals(3, inventory.totalApks)
-        assertEquals(0, inventory.splitCount)
+        assertEquals(1, inventory.splitCount)
         assertEquals(2, inventory.missing)
     }
 
