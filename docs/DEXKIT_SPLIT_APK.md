@@ -23,3 +23,14 @@ DexKit bridge creation is currently wired to a single APK path. Passing split pa
 5. Preserve fail-closed behavior when any required input is missing.
 
 Until those criteria are met, diagnostics must continue to distinguish inventory from actual scan coverage.
+
+
+### Diagnostic decision codes
+
+Resolver diagnostics now expose a stable scan decision alongside coverage:
+
+- `SCAN_BASE_ONLY`: the base APK is present and no split APKs were found.
+- `SPLITS_PRESENT_BUT_UNSCANNED`: the base APK is scanned, but split APK scanning is intentionally disabled.
+- `NO_SCAN_APKS`: no existing base APK was available, so resolution fails closed.
+
+These codes are policy identifiers, not proof that split DEX scanning works.

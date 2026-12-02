@@ -6,6 +6,12 @@ internal enum class ApkScanCoverage {
     BASE_WITH_UNSCANNED_SPLITS,
 }
 
+internal enum class ApkScanDecision {
+    NO_SCAN_APKS,
+    SCAN_BASE_ONLY,
+    SPLITS_PRESENT_BUT_UNSCANNED,
+}
+
 internal data class ApkScanPlan(
     val baseApk: String?,
     val splitApks: List<String>,
@@ -14,6 +20,12 @@ internal data class ApkScanPlan(
 ) {
     val requiresSplitSupport: Boolean get() = splitApks.isNotEmpty()
     val usable: Boolean get() = scanApks.isNotEmpty()
+    val decision: ApkScanDecision
+        get() = when {
+            scanApks.isEmpty() -> ApkScanDecision.NO_SCAN_APKS
+            splitApks.isNotEmpty() -> ApkScanDecision.SPLITS_PRESENT_BUT_UNSCANNED
+            else -> ApkScanDecision.SCAN_BASE_ONLY
+        }
     val coverage: ApkScanCoverage
         get() = when {
             baseApk == null -> ApkScanCoverage.NO_BASE_APK
