@@ -13,6 +13,7 @@ import dev.instaghost.module.core.Resolver
 import dev.instaghost.module.core.failureCategory
 import dev.instaghost.module.features.Features
 import dev.instaghost.module.ui.GlassMenu
+import dev.instaghost.module.ui.MenuEntryRegistry
 
 class MainHook : IXposedHookLoadPackage {
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
@@ -28,33 +29,33 @@ class MainHook : IXposedHookLoadPackage {
                 override fun afterHookedMethod(p: MethodHookParam) {
                     val app = p.thisObject as? Application ?: return
                     runCatching { initialize(app, lpparam.classLoader) }
-                        .onFailure { XposedBridge.log("InstaGhost: initialization failed (${failureCategory(it)})") }
+                        .onFailure { XposedBridge.log("InstaGhost: initialization failed (${'$'}{failureCategory(it)})") }
                 }
             })
         }.onFailure {
             synchronized(registrationLock) { applicationHookInstalled = false }
-            XposedBridge.log("InstaGhost: startup hook failed (${failureCategory(it)})")
+            XposedBridge.log("InstaGhost: startup hook failed (${'$'}{failureCategory(it)})")
         }
     }
 
     private fun initialize(app: Application, classLoader: ClassLoader) {
         Prefs.init(app)
         val resolver = runCatching { Resolver(app, classLoader) }.getOrElse {
-            XposedBridge.log("InstaGhost: resolver setup failed (${failureCategory(it)})")
+            XposedBridge.log("InstaGhost: resolver setup failed (${'$'}{failureCategory(it)})")
             return
         }
         try {
             Features.all.filter { it.implemented }.forEach { feature ->
                 runCatching { feature.install(resolver) }
-                    .onFailure { XposedBridge.log("InstaGhost: ${feature.key} failed (${failureCategory(it)})") }
+                    .onFailure { XposedBridge.log("InstaGhost: ${'$'}{feature.key} failed (${'$'}{failureCategory(it)})") }
             }
         } finally {
             runCatching { resolver.close() }
-                .onFailure { XposedBridge.log("InstaGhost: resolver cleanup failed (${failureCategory(it)})") }
+                .onFailure { XposedBridge.log("InstaGhost: resolver cleanup failed (${'$'}{failureCategory(it)})") }
         }
 
         runCatching { installMenuEntry() }
-            .onFailure { XposedBridge.log("InstaGhost: menu initialization failed (${failureCategory(it)})") }
+            .onFailure { XposedBridge.log("InstaGhost: menu initialization failed (${'$'}{failureCategory(it)})") }
     }
 
     /** Experimental entry: long-press the search tab. The resource ID is not validated. */
@@ -66,11 +67,14 @@ class MainHook : IXposedHookLoadPackage {
                     val activity = p.thisObject as? Activity ?: return
                     runCatching {
                         val id = activity.resources.getIdentifier("search_tab", "id", activity.packageName)
-                        if (id != 0) activity.findViewById<View>(id)?.setOnLongClickListener {
-                            GlassMenu.show(activity)
-                            true
+                        val target = if (id == 0) null else activity.findViewById<View>(id)
+                        if (target != null && MenuEntryRegistry.claim(target)) {
+                            target.setOnLongClickListener {
+                                GlassMenu.show(activity)
+                                true
+                            }
                         }
-                    }.onFailure { XposedBridge.log("InstaGhost: menu entry unavailable (${failureCategory(it)})") }
+                    }.onFailure { XposedBridge.log("InstaGhost: menu entry unavailable (${'$'}{failureCategory(it)})") }
                 }
             })
             menuHookInstalled = true
