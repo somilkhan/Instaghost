@@ -19,11 +19,12 @@ internal data class ApkScanPlan(
     val splitScanningSupported: Boolean,
 ) {
     val requiresSplitSupport: Boolean get() = splitApks.isNotEmpty()
-    val usable: Boolean get() = scanApks.isNotEmpty()
+    val usable: Boolean
+        get() = scanApks.isNotEmpty() && (!requiresSplitSupport || splitScanningSupported)
     val decision: ApkScanDecision
         get() = when {
             scanApks.isEmpty() -> ApkScanDecision.NO_SCAN_APKS
-            splitApks.isNotEmpty() -> ApkScanDecision.SPLITS_PRESENT_BUT_UNSCANNED
+            requiresSplitSupport && !splitScanningSupported -> ApkScanDecision.SPLITS_PRESENT_BUT_UNSCANNED
             else -> ApkScanDecision.SCAN_BASE_ONLY
         }
     val coverage: ApkScanCoverage

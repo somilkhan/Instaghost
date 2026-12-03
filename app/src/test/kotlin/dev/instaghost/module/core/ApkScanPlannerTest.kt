@@ -6,14 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ApkScanPlannerTest {
-    @Test fun scansBaseOnlyAndFlagsUnscannedSplits() {
+    @Test fun splitInventoryFailsClosedUntilMultiApkDexKitIsVerified() {
         val inventory = ApkInventory.fromPaths("base.apk", listOf("config.arm64.apk", "feature.apk"), { true })
         val plan = ApkScanPlanner.plan(inventory)
         assertEquals(listOf("base.apk"), plan.scanApks)
         assertEquals(2, plan.splitApks.size)
         assertTrue(plan.requiresSplitSupport)
         assertFalse(plan.splitScanningSupported)
-        assertTrue(plan.usable)
+        assertFalse(plan.usable)
         assertEquals(ApkScanCoverage.BASE_WITH_UNSCANNED_SPLITS, plan.coverage)
         assertEquals(ApkScanDecision.SPLITS_PRESENT_BUT_UNSCANNED, plan.decision)
     }
@@ -23,6 +23,7 @@ class ApkScanPlannerTest {
         val plan = ApkScanPlanner.plan(inventory)
         assertEquals(ApkScanCoverage.BASE_ONLY, plan.coverage)
         assertEquals(ApkScanDecision.SCAN_BASE_ONLY, plan.decision)
+        assertTrue(plan.usable)
     }
 
     @Test fun noBaseMeansNoUsableScanPlan() {
