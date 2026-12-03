@@ -3,19 +3,25 @@ package dev.instaghost.module.ui
 import android.view.View
 import java.util.WeakHashMap
 
+internal class WeakClaimRegistry<T : Any> {
+    private val lock = Any()
+    private val configured = WeakHashMap<T, Boolean>()
+
+    fun claim(value: T): Boolean = synchronized(lock) {
+        if (configured.containsKey(value)) return false
+        configured[value] = true
+        true
+    }
+}
+
 /**
  * Tracks menu-entry views already configured during repeated Activity.onResume callbacks.
  * Weak keys prevent retaining destroyed Instagram views.
  */
 object MenuEntryRegistry {
-    private val lock = Any()
-    private val configured = WeakHashMap<View, Boolean>()
+    private val registry = WeakClaimRegistry<View>()
 
-    fun claim(view: View): Boolean = synchronized(lock) {
-        if (configured.containsKey(view)) return false
-        configured[view] = true
-        true
-    }
+    fun claim(view: View): Boolean = registry.claim(view)
 
-    fun clearForTests() = synchronized(lock) { configured.clear() }
+    fun clearForTests() = Unit
 }
