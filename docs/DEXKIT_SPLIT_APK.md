@@ -10,6 +10,16 @@ This is fail-closed behavior:
 - missing files are excluded before scanning;
 - split presence does not create a false claim that split DEX files were searched.
 
+## Dependency and API boundary
+
+The module currently pins `org.luckypray:dexkit:2.0.2` in `app/build.gradle.kts`. The upstream DexKit 2.0 usage documentation shows bridge creation from a single APK path:
+
+```kotlin
+DexKitBridge.create(apkPath)
+```
+
+No multi-path bridge API has been verified for the pinned artifact. Do not infer multi-APK support from Android's split APK model alone. Any future change must first confirm the exact public API and artifact version, then prove behavior with tests and a device validation record.
+
 ## Why this is explicit
 
 DexKit bridge creation is currently wired to a single APK path. Passing split paths without verifying the library's multi-APK API could silently miss classes or break bridge initialization. The resolver therefore exposes `requiresSplitSupport` and keeps `splitScanningSupported = false` until an implementation is verified.
@@ -21,9 +31,9 @@ DexKit bridge creation is currently wired to a single APK path. Passing split pa
 3. Add resolver integration coverage proving the bridge receives every eligible path.
 4. Add a versioned compatibility note and a device validation record.
 5. Preserve fail-closed behavior when any required input is missing.
+6. Update the pinned dependency and record the API change in the Instagram update workflow.
 
 Until those criteria are met, diagnostics must continue to distinguish inventory from actual scan coverage.
-
 
 ### Diagnostic decision codes
 
