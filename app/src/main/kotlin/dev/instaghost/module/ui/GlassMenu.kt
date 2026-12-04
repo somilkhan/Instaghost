@@ -17,12 +17,17 @@ import dev.instaghost.module.features.Feature
 import dev.instaghost.module.features.Features
 
 object GlassMenu {
+    private val dialogGate = DialogGate<Activity>()
+
     private fun dp(a: Activity, v: Int) = (v * a.resources.displayMetrics.density).toInt()
 
     fun show(a: Activity) {
         if (a.isFinishing || (Build.VERSION.SDK_INT >= 17 && a.isDestroyed)) return
+        if (!dialogGate.tryEnter(a)) return
+
         val t = Theme(a)
         val d = Dialog(a)
+        d.setOnDismissListener { dialogGate.leave(a) }
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(a, 20), dp(a, 18), dp(a, 20), dp(a, 22))
@@ -43,7 +48,6 @@ object GlassMenu {
             items.forEach { list.addView(row(a, t, it)) }
         }
         scroll.addView(list)
-        // Bound the menu to available display height for compact screens and landscape.
         val screenHeight = a.resources.displayMetrics.heightPixels
         val menuMaxHeight = (screenHeight - dp(a, 180)).coerceAtLeast(dp(a, 180))
         card.addView(scroll, LinearLayout.LayoutParams(-1, minOf(dp(a, 380), menuMaxHeight)))
@@ -65,6 +69,7 @@ object GlassMenu {
 
     private fun row(a: Activity, t: Theme, f: Feature): View {
         val icon = ImageView(a).apply {
+            contentDescription = f.title
             setImageDrawable(LineIcon(f.group.name.lowercase().let { if (it == "ghost") "ghost" else if (it == "privacy") "shield" else if (it == "download") "download" else "feed" }, t.text))
         }
         val col = LinearLayout(a).apply {
@@ -75,12 +80,14 @@ object GlassMenu {
         val sw = Switch(a).apply {
             isChecked = Prefs.bool(f.key) && f.implemented
             isEnabled = f.implemented
+            contentDescription = if (f.implemented) f.title else f.title + ", not implemented"
             trackTintList = android.content.res.ColorStateList.valueOf(t.track)
             thumbTintList = android.content.res.ColorStateList.valueOf(t.thumbOn)
             setOnCheckedChangeListener { _, on -> if (f.implemented) Prefs.setBool(f.key, on) }
         }
         return LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(a, 48)
             setPadding(0, dp(a, 8), 0, dp(a, 8))
             addView(icon, LinearLayout.LayoutParams(dp(a, 24), dp(a, 24)).apply { rightMargin = dp(a, 14) })
             addView(col, LinearLayout.LayoutParams(0, -2, 1f))
