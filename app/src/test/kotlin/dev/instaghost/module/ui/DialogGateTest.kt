@@ -17,4 +17,16 @@ class DialogGateTest {
 
         assertTrue(gate.tryEnter(owner))
     }
+
+    @Test
+    fun repeatedLeaveIsSafeAndAllowsReentry() {
+        val gate = DialogGate<Any>()
+        val owner = Any()
+
+        assertTrue(gate.tryEnter(owner))
+        gate.leave(owner)
+        gate.leave(owner)
+
+        assertTrue(gate.tryEnter(owner))
+    }
 }
