@@ -51,10 +51,11 @@ object GlassMenu {
         val screenHeight = a.resources.displayMetrics.heightPixels
         val menuMaxHeight = (screenHeight - dp(a, 180)).coerceAtLeast(dp(a, 180))
         card.addView(scroll, LinearLayout.LayoutParams(-1, minOf(dp(a, 380), menuMaxHeight)))
-        d.setContentView(card)
-        d.setCanceledOnTouchOutside(true)
-        d.show()
-        d.window?.apply {
+        try {
+            d.setContentView(card)
+            d.setCanceledOnTouchOutside(true)
+            d.show()
+            d.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setGravity(Gravity.BOTTOM)
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -63,7 +64,11 @@ object GlassMenu {
                 attributes = attributes.apply { blurBehindRadius = 60 }
                 setBackgroundBlurRadius(80)
             }
-            setDimAmount(if (t.dark) 0.35f else 0.15f)
+                setDimAmount(if (t.dark) 0.35f else 0.15f)
+            }
+        } catch (error: Throwable) {
+            dialogGate.leave(a)
+            throw error
         }
     }
 
