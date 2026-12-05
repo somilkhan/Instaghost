@@ -21,6 +21,10 @@ internal data class ApkScanPlan(
     val requiresSplitSupport: Boolean get() = splitApks.isNotEmpty()
     val usable: Boolean
         get() = scanApks.isNotEmpty() && (!requiresSplitSupport || splitScanningSupported)
+
+    /** The only APK path supported by the current DexKit integration. */
+    val primaryScanApk: String?
+        get() = scanApks.singleOrNull().takeIf { usable }
     val decision: ApkScanDecision
         get() = when {
             scanApks.isEmpty() -> ApkScanDecision.NO_SCAN_APKS

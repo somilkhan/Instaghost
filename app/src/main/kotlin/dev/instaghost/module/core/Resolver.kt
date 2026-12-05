@@ -55,7 +55,7 @@ class Resolver(private val ctx: Context, private val cl: ClassLoader) {
                 }
                 val b = bridge ?: run {
                     System.loadLibrary("dexkit")
-                    DexKitBridge.create(scanPlan.scanApks.single()).also { bridge = it }
+                    DexKitBridge.create(requireNotNull(scanPlan.primaryScanApk)).also { bridge = it }
                 }
                 val candidates = b.findMethod { matcher { usingStrings(*anchors) } }
                 if (candidates.size != 1) {

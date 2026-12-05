@@ -16,6 +16,7 @@ class ApkScanPlannerTest {
         assertFalse(plan.usable)
         assertEquals(ApkScanCoverage.BASE_WITH_UNSCANNED_SPLITS, plan.coverage)
         assertEquals(ApkScanDecision.SPLITS_PRESENT_BUT_UNSCANNED, plan.decision)
+        assertEquals(null, plan.primaryScanApk)
     }
 
     @Test fun baseOnlyInventoryReportsCompleteBaseCoverage() {
@@ -24,6 +25,7 @@ class ApkScanPlannerTest {
         assertEquals(ApkScanCoverage.BASE_ONLY, plan.coverage)
         assertEquals(ApkScanDecision.SCAN_BASE_ONLY, plan.decision)
         assertTrue(plan.usable)
+        assertEquals("base.apk", plan.primaryScanApk)
     }
 
     @Test fun noBaseMeansNoUsableScanPlan() {
@@ -34,5 +36,6 @@ class ApkScanPlannerTest {
         assertTrue(plan.requiresSplitSupport)
         assertEquals(ApkScanCoverage.NO_BASE_APK, plan.coverage)
         assertEquals(ApkScanDecision.NO_SCAN_APKS, plan.decision)
+        assertEquals(null, plan.primaryScanApk)
     }
 }
