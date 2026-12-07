@@ -17,4 +17,14 @@ class ResolverLifecycleTest {
         lifecycle.close()
         assertFalse(lifecycle.isOpen())
     }
+
+    @Test fun closeStateIsVisibleAcrossThreads() {
+        val lifecycle = ResolverLifecycle()
+        val worker = Thread {
+            lifecycle.close()
+        }
+        worker.start()
+        worker.join()
+        assertFalse(lifecycle.isOpen())
+    }
 }

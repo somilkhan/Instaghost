@@ -31,19 +31,22 @@ class Resolver(private val ctx: Context, private val cl: ClassLoader) {
         if (!lifecycle.isOpen() || !ResolverInputPolicy.isValid(key, anchors)) return null
         val start = SystemClock.elapsedRealtime()
         val ck = version.toString() + ":" + key + ":" + AnchorFingerprint.of(*anchors)
-        resolvedMethods[ck]?.let { method ->
-            record(key, ResolveOutcome.CACHE_HIT, RuntimeStatus.RESOLVED, elapsed(start), cacheHit=true)
-            return method
-        }
-        cache.getString(ck, null)?.let { sig ->
-            val cached = runCatching { Descriptor.toMethod(sig, cl) }.getOrNull()
-            if (cached != null) {
-                resolvedMethods[ck] = cached
+        synchronized(bridgeLock) {
+            if (!lifecycle.isOpen()) return null
+            resolvedMethods[ck]?.let { method ->
                 record(key, ResolveOutcome.CACHE_HIT, RuntimeStatus.RESOLVED, elapsed(start), cacheHit=true)
-                return cached
+                return method
             }
-            cache.edit().remove(ck).apply()
-            record(key, ResolveOutcome.INVALID_CACHE, RuntimeStatus.RESOLVING, elapsed(start))
+            cache.getString(ck, null)?.let { sig ->
+                val cached = runCatching { Descriptor.toMethod(sig, cl) }.getOrNull()
+                if (cached != null) {
+                    resolvedMethods[ck] = cached
+                    record(key, ResolveOutcome.CACHE_HIT, RuntimeStatus.RESOLVED, elapsed(start), cacheHit=true)
+                    return cached
+                }
+                cache.edit().remove(ck).apply()
+                record(key, ResolveOutcome.INVALID_CACHE, RuntimeStatus.RESOLVING, elapsed(start))
+            }
         }
         record(key, ResolveOutcome.CACHE_MISS, RuntimeStatus.RESOLVING, elapsed(start))
         return runCatching {
