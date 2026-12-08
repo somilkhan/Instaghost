@@ -69,20 +69,21 @@ class MainActivity : Activity() {
         labels.forEachIndexed { i,l ->
             dock.addView(LinearLayout(this).apply {
                 orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+                minimumHeight=dp(48)
                 setPadding(dp(13),dp(8),dp(13),dp(7))
                 background=if(i==selected) GradientDrawable().apply {
                     setColor(if(dark) Color.argb(68,255,255,255) else Color.argb(30,0,0,0)); cornerRadius=dp(30).toFloat()
                 } else null
                 isClickable=true; isFocusable=true; isSelected=i==selected
-                contentDescription=l+" tab"+if(i==selected) ", selected" else ""
+                contentDescription=tabAccessibilityLabel(l, i==selected)
                 addView(TextView(this@MainActivity).apply { text=glyph[i];textSize=20f;gravity=Gravity.CENTER;setTextColor(textColor);importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO })
                 addView(TextView(this@MainActivity).apply { text=l;textSize=11f;gravity=Gravity.CENTER;setTextColor(if(i==selected)textColor else muted);typeface=if(i==selected)Typeface.create("sans-serif-medium",Typeface.NORMAL) else Typeface.DEFAULT;importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO })
-                setOnClickListener { selected=i;render() }
+                setOnClickListener { selected=i;render(); announceForAccessibility(tabAccessibilityLabel(l, true)) }
             },LinearLayout.LayoutParams(0,-2,1f))
         }
         outer.addView(dock); return outer
     }
-    private fun home(p:LinearLayout) {
+    private fun announceForAccessibility(message:String) {\n        root.announceForAccessibility(message)\n    }\n\n    internal fun tabAccessibilityLabel(label:String, isSelected:Boolean):String =\n        label + " tab" + if (isSelected) ", selected" else ""\n\n    private fun home(p:LinearLayout) {
         p.addView(label("INSTAGHOST   /   EXPERIMENTAL",11,muted,true))
         p.addView(title("Quietly powerful.\nCarefully built.",34).apply { setPadding(0,dp(14),0,dp(12)) })
         p.addView(body("A local LSPosed companion for Instagram. Transparent status, thoughtful controls, and compatibility-first engineering."))
