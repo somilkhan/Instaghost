@@ -8,6 +8,7 @@ This is fail-closed behavior:
 
 - no base APK means no DexKit bridge is created;
 - missing files are excluded before scanning;
+- any missing APK entry keeps the plan fail-closed and is reported separately;
 - split presence does not create a false claim that split DEX files were searched.
 
 ## Dependency and API boundary
@@ -42,5 +43,6 @@ Resolver diagnostics now expose a stable scan decision alongside coverage:
 - `SCAN_BASE_ONLY`: the base APK is present and no split APKs were found.
 - `SPLITS_PRESENT_BUT_UNSCANNED`: the base APK is scanned, but split APK scanning is intentionally disabled.
 - `NO_SCAN_APKS`: no existing base APK was available, so resolution fails closed.
+- `MISSING_APKS_PRESENT`: the inventory referenced one or more missing APK files, so the resolver refuses partial coverage.
 
 These codes are policy identifiers, not proof that split DEX scanning works.
