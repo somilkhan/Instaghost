@@ -22,9 +22,16 @@ internal data class ApkScanPlan(
     val splitScanningSupported: Boolean,
 ) {
     val requiresSplitSupport: Boolean get() = splitApks.isNotEmpty()
+
+    /**
+     * True only when the current DexKit bridge can consume the complete plan.
+     *
+     * The pinned integration creates one bridge from one APK path, so a future
+     * multi-APK plan must not become usable until the bridge API is updated too.
+     */
     val usable: Boolean
         get() = missingApkCount == 0 &&
-            scanApks.isNotEmpty() &&
+            scanApks.size == 1 &&
             (!requiresSplitSupport || splitScanningSupported)
 
     /** The only APK path supported by the current DexKit integration. */

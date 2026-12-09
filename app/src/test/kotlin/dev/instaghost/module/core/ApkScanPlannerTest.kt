@@ -50,4 +50,16 @@ class ApkScanPlannerTest {
         assertFalse(plan.usable)
         assertEquals(null, plan.primaryScanApk)
     }
+
+    @Test fun multiApkPlanCannotUseSinglePathBridgeEvenWhenSplitSupportFlagIsEnabled() {
+        val plan = ApkScanPlan(
+            baseApk = "base.apk",
+            splitApks = listOf("config.arm64.apk"),
+            scanApks = listOf("base.apk", "config.arm64.apk"),
+            missingApkCount = 0,
+            splitScanningSupported = true,
+        )
+        assertFalse(plan.usable)
+        assertEquals(null, plan.primaryScanApk)
+    }
 }
