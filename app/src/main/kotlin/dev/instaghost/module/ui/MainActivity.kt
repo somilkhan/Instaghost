@@ -83,7 +83,13 @@ class MainActivity : Activity() {
         }
         outer.addView(dock); return outer
     }
-    private fun announceForAccessibility(message:String) {\n        root.announceForAccessibility(message)\n    }\n\n    internal fun tabAccessibilityLabel(label:String, isSelected:Boolean):String =\n        label + " tab" + if (isSelected) ", selected" else ""\n\n    private fun home(p:LinearLayout) {
+    private fun announceForAccessibility(message: String) {
+        root.announceForAccessibility(message)
+    }
+
+    internal fun tabAccessibilityLabel(label: String, isSelected: Boolean): String =
+        label + " tab" + if (isSelected) ", selected" else ""
+\n    private fun home(p:LinearLayout) {
         p.addView(label("INSTAGHOST   /   EXPERIMENTAL",11,muted,true))
         p.addView(title("Quietly powerful.\nCarefully built.",34).apply { setPadding(0,dp(14),0,dp(12)) })
         p.addView(body("A local LSPosed companion for Instagram. Transparent status, thoughtful controls, and compatibility-first engineering."))
