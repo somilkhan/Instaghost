@@ -45,4 +45,6 @@ Resolver diagnostics now expose a stable scan decision alongside coverage:
 - `NO_SCAN_APKS`: no existing base APK was available, so resolution fails closed.
 - `MISSING_APKS_PRESENT`: the inventory referenced one or more missing APK files, so the resolver refuses partial coverage.
 
+When multiple conditions are true, `MISSING_APKS_PRESENT` wins over split-related diagnostics. This keeps partial-install failures distinct from a complete base-only scan and prevents misleading coverage claims.
+
 These codes are policy identifiers, not proof that split DEX scanning works.
